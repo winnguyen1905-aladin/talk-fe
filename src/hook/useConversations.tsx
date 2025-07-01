@@ -115,35 +115,33 @@ export const useConversations = (options: UseConversationsOptions = {}) => {
       participants,
     };
 
-    const result = await conversationsApi.execute(
-      () => createConversation(body),
-      (response) => {
-        if (response.statusCode === 201) {
-          const conversationData = response.data;
-          const newConversation: IConversation = {
-            id: conversationData.id,
-            name: conversationData.title,
-            image: conversationData.avatar_url,
-            msgTime: conversationData.created_at,
-            content: "",
-            conversationType: ConversationType.GROUP,
-            participants: conversationData.participants.map((p: any) => ({
-              id: p.id,
-              userId: p.user_id,
-              name: `${p.user.firstName} ${p.user.lastName}`,
-              type: p.type,
-            })),
-          };
-          
-          setConversations(prev => [newConversation, ...prev]);
-          return newConversation;
-        }
-        throw new Error(response.message || 'Failed to create conversation');
-      }
-    );
-
-    return result;
-  }, [conversationsApi]);
+    // Create a separate API call since we're returning a single conversation
+    const response = await createConversation(body);
+    const responseData = await response.json();
+    
+    if (responseData.statusCode === 201) {
+      const conversationData = responseData.data;
+      const newConversation: IConversation = {
+        id: conversationData.id,
+        name: conversationData.title,
+        image: conversationData.avatar_url,
+        msgTime: conversationData.created_at,
+        content: "",
+        conversationType: ConversationType.GROUP,
+        participants: conversationData.participants.map((p: any) => ({
+          id: p.id,
+          userId: p.user_id,
+          name: `${p.user.firstName} ${p.user.lastName}`,
+          type: p.type,
+        })),
+      };
+      
+      setConversations(prev => [newConversation, ...prev]);
+      return newConversation;
+    }
+    
+    throw new Error(responseData.message || 'Failed to create conversation');
+  }, []);
 
   // Add participant to conversation
   const addParticipantToConversation = useCallback(async (

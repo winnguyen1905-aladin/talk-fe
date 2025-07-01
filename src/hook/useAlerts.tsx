@@ -22,7 +22,7 @@ export const useAlerts = () => {
     setAlerts(prev => [...prev, newAlert]);
 
     // Auto remove alert after duration
-    if (newAlert.duration > 0) {
+    if (newAlert.duration && newAlert.duration > 0) {
       setTimeout(() => {
         removeAlert(id);
       }, newAlert.duration);
