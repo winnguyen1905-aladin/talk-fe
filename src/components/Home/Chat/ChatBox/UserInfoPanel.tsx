@@ -61,18 +61,14 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
   const [addingMembers, setAddingMembers] = useState(false);
   const [friendsLoading, setFriendsLoading] = useState(false);
 
-  if (!currentUserFromStore) {
-    return null;
-  }
-
   // For friend conversation, find the other participant
   const otherParticipant = otherInfo.participants?.find(
-    (p) => p.userId !== currentUserFromStore.id
+    (p) => currentUserFromStore && p.userId !== currentUserFromStore.id
   );
 
   // Check if current user is admin/lead
   const isCurrentUserAdmin = otherInfo.participants?.some(
-    p => p.userId === currentUserFromStore.id && p.type === 'lead'
+    p => currentUserFromStore && p.userId === currentUserFromStore.id && p.type === 'lead'
   );
 
   // Handle kick participant
@@ -102,7 +98,7 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
     
     try {
       setLeaving(true);
-      await leaveGroup(conversationInfo.id, currentUserFromStore.id);
+      await leaveGroup(conversationInfo.id, currentUserFromStore!.id);
       toast.success('You have left the group successfully');
       onClose();
       window.location.reload();
@@ -176,7 +172,7 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
 
   // Get the other friend from friendship data
   const getOtherFriend = (friendship: FriendData) => {
-    if (friendship.requesterId === currentUserFromStore.id) {
+    if (currentUserFromStore && friendship.requesterId === currentUserFromStore.id) {
       return friendship.receiver;
     } else {
       return friendship.requester;
@@ -213,7 +209,7 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
   // Get all participants with their roles for group conversations
   const participantsWithRoles = otherInfo.participants?.map(participant => ({
     ...participant,
-    isCurrentUser: participant.userId === currentUserFromStore.id
+    isCurrentUser: currentUserFromStore ? participant.userId === currentUserFromStore.id : false
   })) || [];
   
   // Filter and sort participants
@@ -296,6 +292,7 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
   };
 
   if (!isOpen) return null;
+  if (!currentUserFromStore) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 user-info-panel-overlay">
