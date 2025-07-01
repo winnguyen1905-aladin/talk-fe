@@ -7,8 +7,6 @@ import Register from "../components/Auth/Register";
 
 export const appRoutes: RouteObject[] = [
   {
-    // path: "/",
-    // element: <IntroScreen />,
     path: "/",
     element: <Login />,
   },

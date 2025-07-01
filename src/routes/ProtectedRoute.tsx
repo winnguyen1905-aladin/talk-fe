@@ -12,7 +12,7 @@ const ProtectedRoute: React.FC<{ children: JSX.Element }> = ({ children }) => {
       navigate("/login");
     } else {
       socketService.connect();
-      navigate("/home")
+      navigate("/home");
     }
   }, [isAuthenticated]);
 
