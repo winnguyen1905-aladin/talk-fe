@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import user from "../../../store/accountContext";
+import { useAccount } from "../../../store/accountContext";
 import socketService from "../../../../socket/Socket";
 import { deleteChat } from "../../../../api/Chat.api";
 import { MessageDto } from "../../../../api/Chat.int";
@@ -12,6 +12,7 @@ interface InsertMessageProps {
 
 export function InsertMessage({ props }: InsertMessageProps) {
   const [msg, conversationId] = props;
+  const { user } = useAccount();
 
   const [showOption, setShowOption] = useState<boolean>(false);
   const [showDate, setShowDate] = useState<boolean>(false);
@@ -40,7 +41,7 @@ export function InsertMessage({ props }: InsertMessageProps) {
   };
 
   // Telegram-like style
-  const isMine = msg.user?.id === user.id;
+  const isMine = user && msg.user?.id === user.id;
 
   return (
     <div
@@ -134,14 +135,14 @@ export function InsertMessage({ props }: InsertMessageProps) {
               className={`absolute z-10 ${isMine ? "right-0" : "left-0"
                 } top-full mt-1 bg-white border border-gray-200 rounded shadow-md flex flex-col min-w-[100px]`}
             >
-              {/* {isMine && (
+              {isMine && (
                 <button
                   className="px-4 py-2 text-sm text-red-500 hover:bg-gray-100 rounded-t"
                   onClick={isDelete}
                 >
                   Delete
                 </button>
-              )} */}
+              )}
               <button
                 className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-b"
                 onClick={() => setShowDate((prev) => !prev)}

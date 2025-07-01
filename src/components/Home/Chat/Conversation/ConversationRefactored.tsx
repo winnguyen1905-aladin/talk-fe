@@ -1,5 +1,5 @@
 import React, { useEffect, useState, MouseEvent } from "react";
-import user from "../../../store/accountContext";
+import { useAccount } from "../../../store/accountContext";
 import { useConversation } from "../../../../hook/ConversationContext";
 import useConversations from "../../../../hook/useConversations";
 import useFriends from "../../../../hook/useFriends";
@@ -10,6 +10,7 @@ export function Conversation() {
   const { conversationId, setConversationId, isShowRecent, setIsShowRecent } =
     useConversation();
   const { emit } = useSocket();
+  const { user } = useAccount();
 
   // UI state
   const [showAddFriend, setShowAddFriend] = useState(false);
@@ -218,7 +219,7 @@ export function Conversation() {
               <h4 className="text-white font-medium mb-1">Select Friends</h4>
               <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto mb-2">
                 {friends.map((friendship) => {
-                  const friend = friendship.requesterId === user.id 
+                  const friend = user && friendship.requesterId === user.id 
                     ? friendship.receiver 
                     : friendship.requester;
                   

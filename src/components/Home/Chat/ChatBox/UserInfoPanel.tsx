@@ -3,7 +3,7 @@ import { ConversationType, ConversationParticipant } from "../../../../api/Chat.
 import { DetailedUser, UserResponse, Friend } from "../../../../api/User.int";
 import { getCurrentUser, getUserById, fetchFriendsAPI, getAllFriends } from "../../../../api/User.api";
 import { kickParticipant, leaveGroup, deleteConversation, addParticipant } from "../../../../api/Chat.api";
-import user from "../../../store/accountContext";
+import { useAccount } from "../../../store/accountContext";
 import { toast } from "react-toastify";
 
 interface UserInfoPanelProps {
@@ -46,6 +46,7 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
   otherInfo,
   conversationInfo,
 }) => {
+  const { user: currentUserFromStore } = useAccount();
   const [currentUser, setCurrentUser] = useState<DetailedUser | null>(null);
   const [otherUser, setOtherUser] = useState<DetailedUser | null>(null);
   const [loading, setLoading] = useState(false);
@@ -60,7 +61,9 @@ const UserInfoPanel: React.FC<UserInfoPanelProps> = ({
   const [addingMembers, setAddingMembers] = useState(false);
   const [friendsLoading, setFriendsLoading] = useState(false);
 
-  const currentUserFromStore = user;
+  if (!currentUserFromStore) {
+    return null;
+  }
 
   // For friend conversation, find the other participant
   const otherParticipant = otherInfo.participants?.find(

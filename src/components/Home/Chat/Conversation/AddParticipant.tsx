@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import './AddParticipant.scss';
 import { AddParticipantProps, FriendAP } from '../../../../api/User.int';
 import { addParticipantToConversation, fetchFriendAddParticipant } from '../../../../api/User.api';
-
+import { useAccount } from '../../../store/accountContext';
 
 export const AddParticipant: React.FC<AddParticipantProps> = ({
   conversationId,
   onParticipantAdded,
   onClose,
 }) => {
+  const { user } = useAccount();
   const [friends, setFriends] = useState<FriendAP[]>([]);
   const [selectedEmail, setSelectedEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -68,56 +68,81 @@ export const AddParticipant: React.FC<AddParticipantProps> = ({
     setError('');
   };
 
-  return (
-    <div className="add-participant-modal">
-      <div className="modal-header">
-        <h3>Add Participant</h3>
-        <button className="close-button" onClick={onClose}>×</button>
-      </div>
+  if (!user) {
+    return null;
+  }
 
-      <div className="modal-content">
-        <div className="search-section">
-          <input
-            type="email"
-            placeholder="Enter email address"
-            value={selectedEmail}
-            onChange={(e) => setSelectedEmail(e.target.value)}
-            className="email-input"
-          />
-          <button
-            className="add-button"
-            onClick={handleAddParticipant}
-            disabled={loading}
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="flex items-center justify-between p-4 border-b">
+          <h3 className="text-lg font-semibold">Add Participant</h3>
+          <button 
+            className="text-gray-500 hover:text-gray-700 text-2xl"
+            onClick={onClose}
           >
-            {loading ? 'Adding...' : 'Add Participant'}
+            ×
           </button>
         </div>
 
-        {error && <div className="error-message">{error}</div>}
+        <div className="p-4">
+          <div className="mb-4">
+            <input
+              type="email"
+              placeholder="Enter email address"
+              value={selectedEmail}
+              onChange={(e) => setSelectedEmail(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4fbc6b]"
+            />
+            <button
+              className="mt-2 w-full bg-[#4fbc6b] hover:bg-[#43a85c] text-white rounded-lg py-2 font-medium transition disabled:opacity-50"
+              onClick={handleAddParticipant}
+              disabled={loading}
+            >
+              {loading ? 'Adding...' : 'Add Participant'}
+            </button>
+          </div>
 
-        <div className="friends-section">
-          <h4>Your Friends</h4>
-          <div className="friends-list">
-            {friends.map((friend) => (
-              <div
-                key={friend.id}
-                className={`friend-item ${selectedEmail === friend.requester.email ? 'selected' : ''}`}
-                onClick={() => handleFriendSelect(friend.requester.email)}
-              >
-                <div className="friend-info">
-                  <span className="friend-name">
-                    {friend.requester.first_name} {friend.requester.last_name}
-                  </span>
-                  <span className="friend-email">{friend.requester.email}</span>
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <h4 className="font-medium mb-2">Your Friends</h4>
+            <div className="max-h-60 overflow-y-auto">
+              {friends.map((friend) => (
+                <div
+                  key={friend.id}
+                  className={`p-3 mb-2 rounded-lg cursor-pointer transition ${
+                    selectedEmail === friend.requester.email 
+                      ? 'bg-[#4fbc6b] text-white' 
+                      : 'bg-gray-50 hover:bg-gray-100'
+                  }`}
+                  onClick={() => handleFriendSelect(friend.requester.email)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium">
+                        {friend.requester.first_name} {friend.requester.last_name}
+                      </div>
+                      <div className="text-sm opacity-75">{friend.requester.email}</div>
+                    </div>
+                    {selectedEmail === friend.requester.email && (
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    )}
+                  </div>
                 </div>
-                <div className="friend-status">
-                  {selectedEmail === friend.requester.email && '✓'}
+              ))}
+              {friends.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  No friends available
                 </div>
-              </div>
-            ))}
-            {friends.length === 0 && (
-              <div className="no-friends">No friends available</div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>

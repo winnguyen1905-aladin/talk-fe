@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import Success from "../../../Alert/Success";
 import Error from "../../../Alert/ErrorAlert";
 import Emoji from "../../../Emoji/Emoji";
-import user from "../../../store/accountContext";
+import { useAccount } from "../../../store/accountContext";
 import InsertMessage from "../ChatItem/ChatItem";
 import { useConversation } from "../../../../hook/ConversationContext";
 import { useCall } from "../../../../hook/CallContext";
@@ -12,13 +12,10 @@ import useChat from "../../../../hook/useChat";
 import useConversations from "../../../../hook/useConversations";
 import useCallManager from "../../../../hook/useCallManager";
 import useAlerts from "../../../../hook/useAlerts";
+import useSocket from "../../../../hook/useSocket";
 import {
-  CallDto,
-  CallResponseDto,
-  ConversationType, ConversationVm, MessageDto, MessageResponse, MessageType, OtherInfo
+  ConversationType, ConversationVm, OtherInfo
 } from "../../../../api/Chat.int";
-import { getChatByConversationId, getConversationById } from "../../../../api/Chat.api";
-import socketService from "../../../../socket/Socket";
 
 // Function to get other info from conversation
 const getOtherInfo = (
@@ -36,7 +33,7 @@ const getOtherInfo = (
   if (conversation.type === ConversationType.GROUP) {
     return {
       name: conversation.title,
-      image: "", // You might want to add a group image field to ConversationVm
+      image: "",
       type: ConversationType.GROUP,
       participants: conversation.participants,
     };
@@ -50,7 +47,7 @@ const getOtherInfo = (
   if (conversation.participants && conversation.participants?.length <= 2) {
     return {
       name: otherParticipant
-        ? `Friend: ${otherParticipant.user.firstName} ${otherParticipant.user.lastName}`
+        ? `${otherParticipant.user.firstName} ${otherParticipant.user.lastName}`
         : "Unknown",
       image:
         otherParticipant?.user.avatarUrl ||
@@ -62,9 +59,7 @@ const getOtherInfo = (
 
   return {
     name: "Group: " + conversation.title,
-    image:
-      otherParticipant?.user.avatarUrl ||
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg2EeQe-qNJinTWuKmUVZwpQnXkt6DudNoBQ&s",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg2EeQe-qNJinTWuKmUVZwpQnXkt6DudNoBQ&s",
     type: ConversationType.GROUP,
     participants: conversation.participants,
   };
@@ -75,6 +70,8 @@ export function ChatBox() {
     useConversation();
   const { conversation, setConversation } = useCall();
   const { showSuccess, showError } = useAlerts();
+  const { user } = useAccount();
+  const { setupListeners } = useSocket();
 
   // Conversation state
   const [otherInfo, setOtherInfo] = useState<OtherInfo>({
@@ -165,10 +162,10 @@ export function ChatBox() {
 
   // Update otherInfo when conversation details change
   useEffect(() => {
-    if (conversationInfo) {
+    if (conversationInfo && user) {
       setOtherInfo(getOtherInfo(conversationInfo, user.id));
     }
-  }, [conversationInfo]);
+  }, [conversationInfo, user]);
 
   // Update cooperation message
   useEffect(() => {
@@ -208,11 +205,8 @@ export function ChatBox() {
     }
   };
 
-  const checkProfile = (e: React.MouseEvent<HTMLDivElement>) => {
-    setShowUserInfoPanel(true);
-  };
-
   const showCurrentUserProfile = () => {
+    if (!user) return;
     // Create a temporary otherInfo for current user display
     const currentUserInfo = {
       name: `${user.firstName} ${user.lastName}`,
@@ -226,72 +220,56 @@ export function ChatBox() {
 
   const showOtherUserProfile = () => {
     // Restore the original otherInfo
-    if (conversationInfo) {
+    if (conversationInfo && user) {
       setOtherInfo(getOtherInfo(conversationInfo, user.id));
     }
     setShowUserInfoPanel(true);
   };
 
+  // Set up socket listeners
   useEffect(() => {
-    socketService.listen("userNotOnline", () => {
-      setAlertTag(
-        <Error
-          value={[
-            "Not Online",
-            "Current this user not online, pls contact him after !",
-          ]}
-        />
-      );
-      setIsCall("none");
-      setTimeout(() => setAlertTag(""), 5000);
-      setConversation(undefined);
-
-      setCoop("");
-    });
-
-    socketService.listen("openCall", (data: CallResponseDto) => {
-      setIsCall("flex");
-      setConversation(data.conversation);
-    });
-
-    socketService.listen("refuseCall", () => {
-      setCoop("");
-      setIsCall("none");
-      setConversation(undefined);
-    });
-
-    socketService.listen("completeCloseCall", () => {
-      setCoop("");
-      setConversation(undefined);
-      setIsCall("none");
-    });
-
-    socketService.listen("giveUpCall", (data: CallDto) => {
-      setCoop("");
-      setIsCall("none");
-      if (data.user?.id === user.id) setConversation(undefined);
-    });
-
-    return () => {
-      socketService.offListener("userNotOnline");
-      socketService.offListener("openCall");
-      socketService.offListener("refuseCall");
-      socketService.offListener("completeCloseCall");
-      socketService.offListener("giveUpCall");
+    const socketEvents = {
+      userNotOnline: () => {
+        setAlertTag(
+          <Error
+            value={[
+              "Not Online",
+              "Current this user not online, pls contact him after !",
+            ]}
+          />
+        );
+        setIsCall("none");
+        setTimeout(() => setAlertTag(""), 5000);
+        setConversation(undefined);
+        setCoop("");
+      },
+      openCall: (data: any) => {
+        setIsCall("flex");
+        setConversation(data.conversation);
+      },
+      refuseCall: () => {
+        setCoop("");
+        setIsCall("none");
+        setConversation(undefined);
+      },
+      completeCloseCall: () => {
+        setCoop("");
+        setConversation(undefined);
+        setIsCall("none");
+      },
+      giveUpCall: (data: any) => {
+        setCoop("");
+        setIsCall("none");
+        if (user && data.user?.id === user.id) setConversation(undefined);
+      },
     };
-  }, []);
 
-  const goCall = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (isCall === "none") {
-      setConversation(conversationInfo);
-      setCoop(`You calling to ${otherInfo.name}`);
-      setIsCall("flex");
-    } else {
-      window.alert(
-        "To CALL/ANSWER doubleClick on `your` screen! \nTo STOP doubleClick on `other` screen \nOr You Can Click Button On Screen !"
-      );
-    }
-  };
+    setupListeners(socketEvents);
+  }, [setupListeners, setConversation, user]);
+
+  if (!user) {
+    return <div>Please login to use chat</div>;
+  }
 
   return (
     <div className="flex flex-col h-full w-full bg-gray-100 border rounded">
@@ -306,7 +284,7 @@ export function ChatBox() {
           </button>
           <img
             className="w-12 h-12 rounded-full object-cover border border-[#4fbc6b] cursor-pointer hover:opacity-80 transition"
-            src={"/user/friend.png"}
+            src={otherInfo.image || "/user/friend.png"}
             alt="avatar"
             onClick={showOtherUserProfile}
           />
@@ -329,7 +307,7 @@ export function ChatBox() {
               <img
                 className="w-6 h-6"
                 src={
-                  isCall == "none"
+                  isCall === "none"
                     ? "https://cdn-icons-png.flaticon.com/128/901/901141.png"
                     : "https://cdn-icons-png.flaticon.com/128/9999/9999340.png"
                 }
@@ -341,7 +319,7 @@ export function ChatBox() {
             <span className="text-black text-sm">You</span>
             <img
               className="w-10 h-10 rounded-full object-cover border border-[#4fbc6b] cursor-pointer hover:opacity-80 transition"
-              src="/user/friend.png"
+              src={user.avatarUrl || "/user/friend.png"}
               alt="me"
               onClick={showCurrentUserProfile}
             />
@@ -356,32 +334,35 @@ export function ChatBox() {
       <div
         className="flex-1 overflow-y-auto px-6 py-4 space-y-2 bg-gray-50"
         id="messages"
-        onScroll={overScroll}
+        ref={messagesRef}
+        onScroll={handleScroll}
       >
-        {/* Debug info - remove in production */}
-        <div className="text-xs text-gray-500 mb-2">
-          Debug: {messageRecent.length} messages, {chatsFriendRecent.length} chats
-        </div>
-        
-        {showLoad && (
+        {chatLoading && (
           <div className="flex justify-center mb-2">
-            <span className="text-xs text-gray-400">Loading previous messages...</span>
+            <span className="text-xs text-gray-400">Loading messages...</span>
           </div>
         )}
-        {messageRecent && messageRecent.length > 0 ? (
-          messageRecent.map((item, index) => (
-            <React.Fragment key={`message-${index}`}>{item}</React.Fragment>
+        
+        {messages && messages.length > 0 ? (
+          messages.map((message, index) => (
+            <InsertMessage key={message.id || index} props={[message, conversationId]} />
           ))
         ) : (
           <div className="flex justify-center items-center h-32 text-gray-400">
             <span>No messages yet. Start a conversation!</span>
           </div>
         )}
+
+        {chatError && (
+          <div className="text-center text-red-500 py-4">
+            Error loading messages: {chatError}
+          </div>
+        )}
       </div>
 
       {/* Video Call */}
       <div className="fixed inset-0 z-50" style={{ display: isCall }}>
-        {callWindow}
+        <VideoCall />
       </div>
 
       {/* User Info Panel */}
@@ -403,7 +384,7 @@ export function ChatBox() {
           <div className="relative flex-1">
             <textarea
               ref={inputRef}
-              onInput={typing}
+              onInput={handleTyping}
               onClick={() => {
                 setIsEmoji(false);
                 inputRef?.current?.focus();

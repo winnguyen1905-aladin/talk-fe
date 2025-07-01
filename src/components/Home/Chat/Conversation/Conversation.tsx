@@ -6,7 +6,7 @@ import React, {
   DragEvent,
 } from "react";
 // Removed: import "./Conversation.scss";
-import user from "../../../store/accountContext";
+import { useAccount } from "../../../store/accountContext";
 import socketService from "../../../../socket/Socket";
 import { useConversation } from "../../../../hook/ConversationContext";
 import {
@@ -20,6 +20,7 @@ import { addFriend, fetchFriendRequestedAPI, fetchFriendsAPI, acceptFriendReques
 export function Conversation() {
   const { conversationId, setConversationId, isShowRecent, setIsShowRecent } =
     useConversation();
+  const { user } = useAccount();
 
   const [conversationRecent, setConversationRecent] = useState<IConversation[]>([]);
   const [listOnline, setListOnline] = useState<number[]>([]);
@@ -83,7 +84,7 @@ export function Conversation() {
 
     if (item.conversationType === ConversationType.FRIEND) {
       const otherParticipant = item.participants.find(
-        (p: any) => p.userId !== user.id
+        (p: any) => user && p.userId !== user.id
       );
       const title = otherParticipant
         ? `${otherParticipant.user.firstName} ${otherParticipant.user.lastName}`
@@ -193,7 +194,7 @@ export function Conversation() {
       const data: FriendRequestApiResponse = await fetchFriendsAPI();
       if (data.statusCode === 200) {
         const friends: Friend[] = data.data.result.map((request) => {
-          if (request.requesterId === user.id) {
+          if (request.requesterId === user?.id) {
             return request.receiver;
           }
           return request.requester;

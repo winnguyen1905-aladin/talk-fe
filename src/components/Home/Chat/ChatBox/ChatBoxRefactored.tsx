@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import Success from "../../../Alert/Success";
 import Emoji from "../../../Emoji/Emoji";
-import user from "../../../store/accountContext";
+import { useAccount } from "../../../store/accountContext";
 import InsertMessage from "../ChatItem/ChatItem";
 import { useConversation } from "../../../../hook/ConversationContext";
 import { useCall } from "../../../../hook/CallContext";
@@ -70,6 +70,7 @@ export function ChatBox() {
     useConversation();
   const { conversation, setConversation } = useCall();
   const { showSuccess, showError } = useAlerts();
+  const { user } = useAccount();
 
   // Conversation state
   const [otherInfo, setOtherInfo] = useState<OtherInfo>({
@@ -160,10 +161,10 @@ export function ChatBox() {
 
   // Update otherInfo when conversation details change
   useEffect(() => {
-    if (conversationInfo) {
+    if (conversationInfo && user) {
       setOtherInfo(getOtherInfo(conversationInfo, user.id));
     }
-  }, [conversationInfo]);
+  }, [conversationInfo, user]);
 
   // Update cooperation message
   useEffect(() => {
@@ -204,6 +205,7 @@ export function ChatBox() {
   };
 
   const showCurrentUserProfile = () => {
+    if (!user) return;
     // Create a temporary otherInfo for current user display
     const currentUserInfo = {
       name: `${user.firstName} ${user.lastName}`,
@@ -217,11 +219,15 @@ export function ChatBox() {
 
   const showOtherUserProfile = () => {
     // Restore the original otherInfo
-    if (conversationInfo) {
+    if (conversationInfo && user) {
       setOtherInfo(getOtherInfo(conversationInfo, user.id));
     }
     setShowUserInfoPanel(true);
   };
+
+  if (!user) {
+    return <div>Please login to use chat</div>;
+  }
 
   return (
     <div className="flex flex-col h-full w-full bg-gray-100 border rounded">
