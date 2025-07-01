@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Conversation } from "./Conversation/Conversation";
-import { ChatBox } from "./ChatBox/ChatBox";
+import { Conversation } from "./Conversation/ConversationRefactored";
+import { ChatBox } from "./ChatBox/ChatBoxRefactored";
 import { useConversation } from "../../../hook/ConversationContext";
 import { CallProvider } from "../../../hook/CallContext";
 

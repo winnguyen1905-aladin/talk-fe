@@ -1,22 +1,19 @@
-import React, {
-  useEffect,
-  useState,
-  useRef,
-} from "react";
-import { token } from "../../../store/TokenContext";
+import React, { useEffect, useState, useRef } from "react";
 import Success from "../../../Alert/Success";
 import Error from "../../../Alert/ErrorAlert";
 import Emoji from "../../../Emoji/Emoji";
 import user from "../../../store/accountContext";
 import InsertMessage from "../ChatItem/ChatItem";
-import socketService from "../../../../socket/Socket";
 import { useConversation } from "../../../../hook/ConversationContext";
 import { useCall } from "../../../../hook/CallContext";
 import VideoCall from "../../Call/Call";
 import UserInfoPanel from "./UserInfoPanel";
+import useChat from "../../../../hook/useChat";
+import useConversations from "../../../../hook/useConversations";
+import useCallManager from "../../../../hook/useCallManager";
+import useAlerts from "../../../../hook/useAlerts";
 import {
-  CallDto, CallResponseDto, ConversationType, ConversationVm,
-  MessageDto, MessageResponse, MessageType, OtherInfo
+  ConversationType, ConversationVm, MessageDto, MessageResponse, MessageType, OtherInfo
 } from "../../../../api/Chat.int";
 import { getChatByConversationId, getConversationById } from "../../../../api/Chat.api";
 
@@ -74,127 +71,106 @@ export function ChatBox() {
   const { conversationId, setConversationId, isShowRecent, setIsShowRecent } =
     useConversation();
   const { conversation, setConversation } = useCall();
+  const { showSuccess, showError } = useAlerts();
 
+  // Conversation state
   const [otherInfo, setOtherInfo] = useState<OtherInfo>({
     name: "All",
     image: "",
     type: ConversationType.FRIEND,
   });
-
-  const [callWindow, setCallWindow] = useState<JSX.Element | undefined>(
-    <VideoCall />
-  );
-  const [conversationInfo, setConversationInfo] = useState<ConversationVm>();
-  const [chatsFriendRecent, setChatsFriendRecent] = useState<MessageDto[]>([]);
-  const [isCall, setIsCall] = useState<"none" | "flex">("none");
-  const [alertTag, setAlertTag] = useState<JSX.Element | string>("");
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const [messageRecent, setMessageRecent] = useState<JSX.Element[]>([]);
-  const submitRef = useRef<HTMLButtonElement>(null);
-  const [isEmoji, setIsEmoji] = useState<boolean>(false);
-  const [chatLimit, setChatLimit] = useState<number>(15);
-  const [autoScroll, setAutoScroll] = useState<boolean>(true);
-  const [showLoad, setShowLoad] = useState<boolean>(false);
-  const messagesRef = useRef<HTMLDivElement>(null);
-  const [currentHeightOfChats, setCurrentHeightOfChats] = useState<
-    number | undefined
-  >(undefined);
-  const [coop, setCoop] = useState<string>("");
   const [showUserInfoPanel, setShowUserInfoPanel] = useState<boolean>(false);
 
+  // UI state
+  const [isCall, setIsCall] = useState<"none" | "flex">("none");
+  const [alertTag, setAlertTag] = useState<JSX.Element | string>("");
+  const [isEmoji, setIsEmoji] = useState<boolean>(false);
+  const [coop, setCoop] = useState<string>("");
+  
+  // Refs
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+
+  // Custom hooks
+  const { 
+    selectedConversation: conversationInfo, 
+    fetchConversationDetails 
+  } = useConversations();
+
+  const {
+    messages,
+    sendMessage,
+    handleTyping,
+    handleScroll,
+    messagesRef,
+    loading: chatLoading,
+    error: chatError
+  } = useChat({
+    conversationId,
+    onNewMessage: (message) => {
+      if (message.conversationId !== conversationId) {
+        setAlertTag(
+          <Success
+            value={[
+              `${message.conversationType === ConversationType.GROUP
+                ? "Group message from: " + message.user?.lastName + ": "
+                : ""
+              } ${message.user?.lastName}`,
+              [message.content],
+            ]}
+          />
+        );
+        setTimeout(() => setAlertTag(""), 6000);
+      }
+    }
+  });
+
+  const {
+    callState,
+    caller,
+    cooperationMessage,
+    startCall,
+    answerCall,
+    refuseCall,
+    endCall,
+    giveUpCall,
+    toggleDirection,
+    userVideo,
+    myVideo,
+    hasActiveConnection
+  } = useCallManager({
+    conversation: conversationInfo,
+    onCallStatusChange: (status) => setIsCall(status),
+    onAlert: (message, type) => {
+      if (type === 'error') {
+        showError(message);
+      } else {
+        showSuccess(message);
+      }
+    }
+  });
+
+  // Fetch conversation details when conversationId changes
   useEffect(() => {
-    if (conversationId) {
-      setAutoScroll(true);
-      setChatLimit(15);
+    if (conversationId && conversationId !== -1) {
+      fetchConversationDetails(conversationId);
       if (inputRef.current) {
         inputRef.current.focus();
       }
     }
-  }, [conversationId]);
+  }, [conversationId, fetchConversationDetails]);
 
-  useEffect(() => {
-    if (conversationId && conversationId !== -1) {
-      const respone = getConversationById(conversationId);
-      respone
-        .then((res) => res.json())
-        .then((data) => {
-          setConversationInfo(data.data);
-        })
-        .catch((err) => console.error(err));
-    }
-  }, [conversationId]);
-
+  // Update otherInfo when conversation details change
   useEffect(() => {
     if (conversationInfo) {
       setOtherInfo(getOtherInfo(conversationInfo, user.id));
     }
   }, [conversationInfo]);
 
+  // Update cooperation message
   useEffect(() => {
-    const messages = document.querySelector(
-      "#messages"
-    ) as HTMLDivElement | null;
-    if (messages) {
-      messagesRef.current = messages;
-      setCurrentHeightOfChats(messages.scrollHeight);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (messagesRef.current && currentHeightOfChats !== undefined) {
-      messagesRef.current.scrollTop =
-        messagesRef.current.scrollHeight - currentHeightOfChats;
-    }
-  }, [currentHeightOfChats]);
-
-  const fetchChat = () => {    const respone = getChatByConversationId(conversationId ?? -1, chatLimit);
-    respone
-      .then((res) => res.json())
-      .then((data: MessageResponse) => {
-        console.log("Fetched messages:", data);
-        if (data.data) {
-          setChatsFriendRecent(data.data.result || []);
-        }
-        if (data.data.result.length === 0) {
-          setShowLoad(false);
-          setChatsFriendRecent([]);
-        }
-        const messages = document.querySelector(
-          "#messages"
-        ) as HTMLDivElement | null;
-        if (messages) {
-          setCurrentHeightOfChats(messages.scrollHeight);
-        }
-        setShowLoad(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching chat:", err)
-        setChatsFriendRecent([]);
-        setShowLoad(false);
-      });
-  };
-
-  useEffect(() => {
-    if (!conversationId) {
-      setChatsFriendRecent([]);
-      setMessageRecent([]);
-    } else {
-      fetchChat();
-    }
-  }, [conversationId]);
-
-  useEffect(() => {
-    console.log("Chats updated:", chatsFriendRecent);
-    const old: JSX.Element[] = [];
-    chatsFriendRecent.forEach((msg) => {
-      old.push(<InsertMessage key={msg.id || Math.random()} props={[msg, conversationId]} />);
-    });
-    setMessageRecent(old);
-  }, [chatsFriendRecent, conversationId]);
-
-  useEffect(() => {
-    console.log("MessageRecent updated:", messageRecent.length);
-  }, [messageRecent]);
+    setCoop(cooperationMessage);
+  }, [cooperationMessage]);
 
   function onSubmit(
     event:
@@ -209,79 +185,25 @@ export function ChatBox() {
     ) as HTMLTextAreaElement | null;
 
     if (input?.value.trim()) {
-      const msg: MessageDto = {
-        conversationId: conversationId,
-        conversationType: conversationInfo?.type,
-        messageType: MessageType.text,
-        content: input.value,
-      };
-
-      socketService.emit("sendMessage", msg);
+      sendMessage(input.value, conversationInfo?.type);
       input.value = "";
-
-      setAutoScroll(true);
       if (inputRef.current) inputRef.current.focus();
     }
   }
 
-  const overScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLDivElement;
-    if (target.scrollTop === 0) {
-      setShowLoad(true);
-      setChatLimit((prev) => prev + 20);
-      setAutoScroll(false);
-      fetchChat();
-    } else if (target.scrollTop + window.innerHeight <= target.scrollHeight) {
-      setAutoScroll(false);
+  // Handle call initiation
+  const goCall = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (isCall === "none") {
+      setConversation(conversationInfo);
+      setCoop(`You calling to ${otherInfo.name}`);
+      setIsCall("flex");
+      startCall();
     } else {
-      setAutoScroll(true);
-    }
-  };
-
-  const typing = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    socketService.emit("typing", { otherId: conversationId });
-  };
-
-  const handleComingMessage = (msg: any) => {
-    console.log("Incoming message:", msg);
-    if (msg.conversationId == conversationId) {
-      console.log("Adding message to current conversation");
-      setMessageRecent((prev) => [
-        ...prev,
-        <InsertMessage key={msg.id || Math.random()} props={[msg, conversationId]} />,
-      ]);
-      return;
-    } else {
-      setAlertTag(
-        <Success
-          value={[
-            `${msg.conversationType === ConversationType.GROUP
-              ? "Group message from: " + msg.user?.lastName + ": "
-              : ""
-            } ${msg.user?.lastName}`,
-            [msg.content],
-          ]}
-        />
+      window.alert(
+        "To CALL/ANSWER doubleClick on `your` screen! \nTo STOP doubleClick on `other` screen \nOr You Can Click Button On Screen !"
       );
-      setTimeout(() => setAlertTag(""), 6000);
     }
   };
-
-  useEffect(() => {
-    socketService.listen("messageComing", handleComingMessage);
-    return () =>
-      socketService.offListener("messageComing", handleComingMessage);
-  }, [conversationId]);
-
-  useEffect(() => {
-    const messages = document.querySelector(
-      "#messages"
-    ) as HTMLDivElement | null;
-    if (autoScroll && messages) {
-      console.log("Auto scrolling to bottom");
-      messages.scrollTop = messages.scrollHeight;
-    }
-  }, [messageRecent, autoScroll]);
 
   const checkProfile = (e: React.MouseEvent<HTMLDivElement>) => {
     setShowUserInfoPanel(true);

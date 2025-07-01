@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { acceptFriendRequest, rejectFriendRequest, cancelFriendRequest, getAllFriends, unfriend } from "../../../api/User.api";
+import React from "react";
 import user from "../../store/accountContext";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import useFriends from "../../../hook/useFriends";
 
 interface Friend {
   id: number;
