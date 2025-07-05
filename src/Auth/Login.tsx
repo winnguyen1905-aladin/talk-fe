@@ -1,6 +1,6 @@
 import React, { useState, FormEvent, ChangeEvent } from "react";
 import { NavLink } from "react-router-dom";
-import { loginAccount } from "../../api/Auth.api";
+import { loginAccount } from "../api/Auth.api";
 import ErrorAlert from "../Alert/ErrorAlert";
 const Login: React.FC = () => {
   const [formData, setFormData] = useState({
