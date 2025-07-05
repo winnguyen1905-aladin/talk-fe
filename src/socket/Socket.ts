@@ -1,5 +1,5 @@
 import { io, Socket } from "socket.io-client";
-import { token } from "../components/store/TokenContext";
+import { token } from "../hook/TokenContext";
 
 class SocketService {
   private socket: Socket | null = null;

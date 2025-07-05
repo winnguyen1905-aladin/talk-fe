@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { useToken } from "../components/store/TokenContext";
+import { useToken } from "./TokenContext";
 
 const AuthContext = createContext<{ isAuthenticated: boolean }>({
   isAuthenticated: false,

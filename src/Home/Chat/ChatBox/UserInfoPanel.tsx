@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { ConversationType, ConversationParticipant } from "../../../../api/Chat.int";
-import { DetailedUser, UserResponse, Friend } from "../../../../api/User.int";
-import { getCurrentUser, getUserById, fetchFriendsAPI, getAllFriends } from "../../../../api/User.api";
-import { kickParticipant, leaveGroup, deleteConversation, addParticipant } from "../../../../api/Chat.api";
-import { useAccount } from "../../../store/accountContext";
+import { ConversationType, ConversationParticipant } from "../../../api/Chat.int";
+import { DetailedUser, UserResponse, Friend } from "../../../api/User.int";
+import { getCurrentUser, getUserById, fetchFriendsAPI, getAllFriends } from "../../../api/User.api";
+import { kickParticipant, leaveGroup, deleteConversation, addParticipant } from "../../../api/Chat.api";
+import { useAccount } from "../../../hook/useAccount";
 import { toast } from "react-toastify";
 
 interface UserInfoPanelProps {

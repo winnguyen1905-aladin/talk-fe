@@ -6,16 +6,16 @@ import React, {
   DragEvent,
 } from "react";
 // Removed: import "./Conversation.scss";
-import { useAccount } from "../../../store/accountContext";
-import socketService from "../../../../socket/Socket";
-import { useConversation } from "../../../../hook/ConversationContext";
+import { useAccount } from "../../../hook/useAccount";
+import socketService from "../../../socket/Socket";
+import { useConversation } from "../../../hook/ConversationContext";
 import {
   ConversationType, CreateConversationResponse, Friend, FriendRequest,
   FriendRequestApiResponse, FriendRequestResponse, IConversation
 }
-  from "../../../../api/User.int";
-import { createConversation, fetchConversationsAPI, updateImageUrl, uploadImage } from "../../../../api/Chat.api";
-import { addFriend, fetchFriendRequestedAPI, fetchFriendsAPI, acceptFriendRequest } from "../../../../api/User.api";
+  from "../../../api/User.int";
+import { createConversation, fetchConversationsAPI, updateImageUrl, uploadImage } from "../../../api/Chat.api";
+import { addFriend, fetchFriendRequestedAPI, fetchFriendsAPI, acceptFriendRequest } from "../../../api/User.api";
 
 export function Conversation() {
   const { conversationId, setConversationId, isShowRecent, setIsShowRecent } =

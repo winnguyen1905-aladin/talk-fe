@@ -1,10 +1,10 @@
 import React, { useEffect, useState, MouseEvent } from "react";
-import { useAccount } from "../../../store/accountContext";
-import { useConversation } from "../../../../hook/ConversationContext";
-import useConversations from "../../../../hook/useConversations";
-import useFriends from "../../../../hook/useFriends";
-import useSocket from "../../../../hook/useSocket";
-import { ConversationType, IConversation } from "../../../../api/User.int";
+import { useAccount } from "../../../hook/useAccount";
+import { useConversation } from "../../../hook/ConversationContext";
+import useConversations from "../../../hook/useConversations";
+import useFriends from "../../../hook/useFriends";
+import useSocket from "../../../hook/useSocket";
+import { ConversationType, IConversation } from "../../../api/User.int";
 
 export function Conversation() {
   const { conversationId, setConversationId, isShowRecent, setIsShowRecent } =

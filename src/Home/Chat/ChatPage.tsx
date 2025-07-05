@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Conversation } from "./Conversation/ConversationRefactored";
 import { ChatBox } from "./ChatBox/ChatBoxRefactored";
-import { useConversation } from "../../../hook/ConversationContext";
-import { CallProvider } from "../../../hook/CallContext";
-import { useToken } from "../../../components/store/TokenContext";
+import { useConversation } from "../../hook/ConversationContext";
+import { CallProvider } from "../../hook/CallContext";
+import { useToken } from "../../hook/TokenContext";
 
 export function Chat() {
   const {

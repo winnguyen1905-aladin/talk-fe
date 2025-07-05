@@ -1,4 +1,4 @@
-import { Account } from "../components/store/accountContext";
+import { Account } from "../hook/useAccount";
 
 export interface LoginResponse {
   statusCode: string,

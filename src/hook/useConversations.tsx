@@ -12,7 +12,7 @@ import {
 } from '../api/Chat.api';
 import useSocket from './useSocket';
 import useApiState from './useApiState';
-import user from '../components/store/accountContext';
+import user from './useAccount';
 
 interface UseConversationsOptions {
   onConversationSelect?: (conversation: IConversation) => void;

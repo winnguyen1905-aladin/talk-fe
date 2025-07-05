@@ -1,8 +1,8 @@
 import { useState } from "react";
 import Chat from "./Chat/ChatPage";
-import { ConversationProvider } from "../../hook/ConversationContext";
 import ProfilePage from "./Profile/ProfilePage";
-import FriendPage from "./Friends/FriendPageRefactored";
+import FriendPage from "./Friend/FriendPageRefactored";
+import { ConversationProvider } from "../hook/ConversationContext";
 
 function Home(): JSX.Element {
   const [num, setNum] = useState<number>(0);

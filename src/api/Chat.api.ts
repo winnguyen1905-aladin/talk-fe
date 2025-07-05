@@ -1,4 +1,4 @@
-import { token } from "../components/store/TokenContext";
+import { token } from "../hook/TokenContext";
 
 export const fetchConversationsAPI = async () => {
   const res = await fetch(

@@ -1,19 +1,19 @@
 import React, { useEffect, useState, useRef } from "react";
 import Success from "../../../Alert/Success";
 import Emoji from "../../../Emoji/Emoji";
-import { useAccount } from "../../../store/accountContext";
 import InsertMessage from "../ChatItem/ChatItem";
-import { useConversation } from "../../../../hook/ConversationContext";
-import { useCall } from "../../../../hook/CallContext";
+import { useConversation } from "../../../hook/ConversationContext";
+import { useCall } from "../../../hook/CallContext";
 import VideoCall from "../../Call/Call";
 import UserInfoPanel from "./UserInfoPanel";
-import useChat from "../../../../hook/useChat";
-import useConversations from "../../../../hook/useConversations";
-import useCallManager from "../../../../hook/useCallManager";
-import useAlerts from "../../../../hook/useAlerts";
+import useChat from "../../../hook/useChat";
+import useConversations from "../../../hook/useConversations";
+import useCallManager from "../../../hook/useCallManager";
+import useAlerts from "../../../hook/useAlerts";
 import {
   ConversationType, ConversationVm, MessageType, OtherInfo
-} from "../../../../api/Chat.int";
+} from "../../../api/Chat.int";
+import { useAccount } from "../../../hook/useAccount";
 
 // Function to get other info from conversation
 const getOtherInfo = (

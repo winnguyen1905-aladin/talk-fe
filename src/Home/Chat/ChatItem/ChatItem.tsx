@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
-import { useAccount } from "../../../store/accountContext";
-import socketService from "../../../../socket/Socket";
-import { deleteChat } from "../../../../api/Chat.api";
-import { MessageDto } from "../../../../api/Chat.int";
+import { useAccount } from "../../../hook/useAccount";
+import socketService from "../../../socket/Socket";
+import { deleteChat } from "../../../api/Chat.api";
+import { MessageDto } from "../../../api/Chat.int";
 
 const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "svg"];
 

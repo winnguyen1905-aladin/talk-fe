@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Peer from 'simple-peer';
 import { ConversationVm, CallDto, CallResponseDto, CallStatus, CallType, MessageType } from '../api/Chat.int';
-import { Account } from '../components/store/accountContext';
+import { Account } from './useAccount';
 import useSocket from './useSocket';
-import user from '../components/store/accountContext';
+import user from './useAccount';
 
 interface UseCallManagerOptions {
   conversation?: ConversationVm;

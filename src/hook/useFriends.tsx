@@ -16,7 +16,7 @@ import {
   getAllFriends
 } from '../api/User.api';
 import useApiState from './useApiState';
-import user from '../components/store/accountContext';
+import user from './useAccount';
 
 interface UseFriendsOptions {
   pageSize?: number;

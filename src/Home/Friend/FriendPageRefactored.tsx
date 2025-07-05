@@ -1,8 +1,8 @@
 import React from "react";
-import user from "../../store/accountContext";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import useFriends from "../../../hook/useFriends";
+import useFriends from "../../hook/useFriends";
+import user from "../../hook/useAccount";
 
 const FriendPage: React.FC = () => {
   const {

@@ -1,4 +1,4 @@
-import { token } from "../components/store/TokenContext";
+import { token } from "../hook/TokenContext";
 
 export const addFriend = async (body: Record<string, any>) => {
   

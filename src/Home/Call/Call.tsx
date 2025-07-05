@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import Peer from "simple-peer";
-import socketService from "../../../socket/Socket";
-import user, { Account } from "../../store/accountContext";
-import { useCall } from "../../../hook/CallContext";
-import { CallDto, CallResponseDto, CallStatus, CallType, MessageType, User } from "../../../api/Chat.int";
+import socketService from "../../socket/Socket";
+import user, { Account } from "../../hook/useAccount";
+import { useCall } from "../../hook/CallContext";
+import { CallDto, CallResponseDto, CallStatus, CallType, MessageType, User } from "../../api/Chat.int";
 
 interface SignalData {
   signal: any;

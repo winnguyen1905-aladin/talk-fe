@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { AddParticipantProps, FriendAP } from '../../../../api/User.int';
-import { addParticipantToConversation, fetchFriendAddParticipant } from '../../../../api/User.api';
-import { useAccount } from '../../../store/accountContext';
+import { AddParticipantProps, FriendAP } from '../../../api/User.int';
+import { addParticipantToConversation, fetchFriendAddParticipant } from '../../../api/User.api';
+import { useAccount } from '../../../hook/useAccount';
 
 export const AddParticipant: React.FC<AddParticipantProps> = ({
   conversationId,

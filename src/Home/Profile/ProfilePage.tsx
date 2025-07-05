@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getCurrentUser, updateUser, changePassword } from "../../../api/User.api";
+import { getCurrentUser, updateUser, changePassword } from "../../api/User.api";
 
 interface User {
   id: number;

@@ -1,9 +1,9 @@
 import { RouteObject } from "react-router-dom";
 import LayoutDefault from "../components/LayoutDefault/LayoutDefault";
-import Login from "../components/Auth/Login";
-import ProtectedRoute from "./ProtectedRoute";
-import Home from "../components/Home/Home";
-import Register from "../components/Auth/Register";
+import ProtectedRoute from "./ProtectedRoute"; 
+import Login from "../Auth/Login";
+import Register from "../Auth/Register";
+import Home from "../Home/Home";
 
 export const appRoutes: RouteObject[] = [
   {

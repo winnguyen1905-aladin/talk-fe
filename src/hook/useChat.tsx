@@ -3,7 +3,7 @@ import { MessageDto, MessageResponse, ConversationType } from '../api/Chat.int';
 import { getChatByConversationId, deleteChat } from '../api/Chat.api';
 import useSocket from './useSocket';
 import useApiState from './useApiState';
-import user from '../components/store/accountContext';
+import user from './useAccount';
 
 interface UseChatOptions {
   conversationId?: number;
