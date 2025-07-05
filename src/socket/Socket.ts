@@ -3,7 +3,8 @@ import { token } from "../components/store/TokenContext";
 
 class SocketService {
   private socket: Socket | null = null;
-  private readonly url: string = process.env.REACT_APP_API || "http://localhost:8080";
+  private readonly url: string =
+    process.env.REACT_APP_API || "http://localhost:8080";
 
   constructor() {
     this.socket = io(this.url, {
@@ -35,7 +36,7 @@ class SocketService {
   removeListener(eventName: string, listener?: (...args: any[]) => void): void {
     if (!this.socket) return;
     this.socket.removeListener(eventName, listener);
-  }  
+  }
 
   offListener(eventName: string, listener?: (...args: any[]) => void): void {
     if (!this.socket) return;
