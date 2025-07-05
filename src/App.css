@@ -1,3 +1,10 @@
-* {
+/* App-specific styles */
+
+/* Reset and base styles */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
+
+/* App component styles - add any app-specific styles here if needed */
